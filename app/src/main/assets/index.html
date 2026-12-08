@@ -1,0 +1,253 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gainer Hunter</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#1e2433;font:13px system-ui,sans-serif}
+header{height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#ffffff;border-bottom:1px solid #d9dfeb}
+header b{color:#9a6b00}#conn{color:#d32f2f}#conn.on{color:#0f9d7a}#nav{margin-left:auto;display:none;gap:4px}#ctx{font-size:11px;color:#5f6b85}
+button,select,input{background:#eef1f7;color:#1e2433;border:1px solid #c9d1e0;border-radius:5px;padding:5px 8px;font:inherit}button{cursor:pointer}button.on{background:#f0b90b;color:#000;border-color:#f0b90b}
+main{display:grid;grid-template:"l m r" 1fr "l b b" 240px/300px 1fr 340px;height:calc(100vh - 44px)}
+.p{overflow:auto;border-right:1px solid #d9dfeb;border-bottom:1px solid #d9dfeb;min-width:0}
+#left{grid-area:l}#mid{grid-area:m;display:flex;flex-direction:column;overflow:hidden}#right{grid-area:r;padding:8px}#bot{grid-area:b}
+body.nl main{grid-template-columns:0 1fr 340px}body.nl #left{display:none}body.nr main{grid-template-columns:300px 1fr 0}body.nr #right{display:none}body.nl.nr main{grid-template-columns:0 1fr 0}
+.tb{display:flex;gap:8px;align-items:center;padding:6px 8px;flex-wrap:wrap}.tabs{display:flex;gap:4px;padding:6px 8px}
+#tfs{display:flex;gap:2px;overflow-x:auto;padding:0 8px}#tfs button{padding:5px 7px;min-width:38px}#ovs button{font-size:11px;padding:3px 6px;opacity:.5}#ovs button.on{opacity:1;background:#c9d1e0;color:#fff;border-color:#4a5a80}
+#chwrap{position:relative;flex:1;min-height:300px}#chart{position:absolute;inset:0}#load{position:absolute;top:8px;right:8px;background:#ffffffe6;padding:6px 10px;border-radius:5px;z-index:5}#ohlc{position:absolute;top:4px;left:8px;z-index:5;font-size:11px;color:#445}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:#5f6b85;font-weight:500;padding:4px 6px}td{padding:5px 6px;border-top:1px solid #e6eaf2}tr[data-s]{cursor:pointer}tr.sel,tr[data-s]:hover{background:#e3e9f6}
+.g{color:#0f9d7a}.r{color:#d32f2f}.badge{display:inline-block;padding:4px 8px;border-radius:5px;font-weight:700;color:#fff}.warn{background:#fff3e0;color:#b45309;padding:6px;border-radius:5px;margin:6px 0}
+h4{margin:12px 0 4px;color:#9a6b00}small{color:#5f6b85}.kv{margin:8px 0;line-height:1.6}.cards{display:flex;flex-wrap:wrap;gap:8px;padding:8px}.card{background:#ffffff;border:1px solid #d9dfeb;border-radius:8px;padding:10px 14px;min-width:120px}.card b{font-size:20px;display:block}
+#toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#d32f2f;color:#fff;padding:8px 14px;border-radius:6px;z-index:9}
+@media(max-width:900px){#nav{display:flex}#tl,#tr{display:none}main{display:block;height:auto}.p{border:0}#left,#mid,#right,#bot{display:none}
+body[data-v=mk] #left,body[data-v=ch] #mid,body[data-v=ch] #right,body[data-v=bt] #bot{display:block}#mid{display:flex}#chwrap{height:55vh;flex:none}
+button,select,input{min-height:38px}#gn,#wl{max-height:none}}
+#sp{position:fixed;top:50px;right:10px;width:300px;background:#ffffff;border:1px solid #c9d1e0;border-radius:8px;padding:12px;z-index:20}#sp label{display:flex;justify-content:space-between;align-items:center;margin:6px 0}#sp input[type=number]{width:70px}
+body.nb main{grid-template-rows:1fr 0}body.nb #bot{display:none}#mkt{font-size:12px;gap:14px;border-bottom:1px solid #e6eaf2}
+@media(max-width:900px){#tbb{display:none}#q{width:90px!important}}
+
+</style></head>
+<body data-v="ch">
+<header><b>◆ GAINER HUNTER</b><i id="conn">●</i><span id="ctx">connecting…</span><input id="q" placeholder="Search coin…" style="width:110px"><button id="tl">◧</button><button id="tr">◨</button><button id="notif">🔔</button><button id="set">⚙</button><button id="tbb">▤</button>
+<nav id="nav"><button data-v="mk">Market</button><button data-v="ch" class="on">Chart</button><button data-v="bt">Signals</button></nav></header>
+<main>
+<aside id="left" class="p"><div class="tabs" id="lt"><button data-t="gn" class="on">Top Gainers</button><button data-t="wl">Watchlist</button></div>
+<div class="tb"><label><input type="checkbox" id="auto"> Auto-add pumps ≥20%</label><label>Min vol (M$) <input id="mv" type="number" min="0" style="width:60px"></label></div>
+<div id="gn"></div><div id="wl" hidden></div></aside>
+<section id="mid" class="p"><div id="mkt" class="tb"></div><div class="tb"><b id="sym"></b><b id="px"></b><span id="cd"></span><label>Analysis TF <select id="atf"><option>15m</option><option>1h</option><option>4h</option></select></label></div>
+<div id="tfs"></div><div id="ovs" class="tb"></div>
+<div id="chwrap"><div id="chart"></div><div id="load" hidden>Loading…</div><div id="ohlc"></div></div></section>
+<aside id="right" class="p"><div id="an"></div></aside>
+<footer id="bot" class="p"><div class="tabs" id="bt"><button data-t="sig" class="on">Signals</button><button data-t="al">Alerts</button><button data-t="pt">Paper / Backtest</button><button data-t="db">Dashboard</button></div><div id="bc"></div></footer>
+</main>
+<div id="sp" hidden></div><div id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+/* ==== storage.js ==== */
+window.GH=window.GH||{};
+GH.store={get(k,d){try{const v=localStorage.getItem('gh_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('gh_'+k,JSON.stringify(v))}catch{}}};
+GH.cfg=Object.assign({minPump:20,slWarn:10,sound:1,notify:1,types:{state:1,sweep:1,zone:1,lvl:1}},GH.store.get('cfg',{}));GH.saveCfg=()=>GH.store.set('cfg',GH.cfg);
+
+/* ==== binance-api.js ==== */
+GH.api=(()=>{const B=['https://api.binance.com','https://data-api.binance.vision'],C=new Map();
+async function j(p){let e;for(const b of B){try{const r=await fetch(b+'/api/v3'+p);if(r.ok)return r.json();e=new Error('HTTP '+r.status)}catch(x){e=x}}throw e}
+return{
+async tickers(){const d=await j('/ticker/24hr');return d.filter(t=>/USDT$/.test(t.symbol)&&!/(UP|DOWN|BULL|BEAR)USDT$/.test(t.symbol)).map(t=>({s:t.symbol,p:+t.lastPrice,c:+t.priceChangePercent,v:+t.quoteVolume}))},
+async klines(s,i,lim=500,ttl=20000){const k=s+i+lim,h=C.get(k);if(h&&Date.now()-h.t<ttl)return h.d;
+ const d=(await j(`/klines?symbol=${s}&interval=${i}&limit=${lim}`)).map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5],closed:k[6]<Date.now()}));C.set(k,{t:Date.now(),d});return d},
+peek(s,i,lim){return C.get(s+i+lim)},
+async before(s,i,end,lim=500){return (await j(`/klines?symbol=${s}&interval=${i}&limit=${lim}&endTime=${end-1}`)).map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5],closed:true}))}}})();
+
+/* ==== websocket.js ==== */
+GH.ws=(()=>{const U='wss://stream.binance.com:9443/ws/';
+function conn(path,onmsg,onst){let w,d=1000,stop=false;const o=()=>{w=new WebSocket(U+path);w.onopen=()=>{d=1000;onst&&onst(1)};w.onmessage=e=>{try{onmsg(JSON.parse(e.data))}catch{}};w.onclose=()=>{onst&&onst(0);if(!stop)setTimeout(o,d=Math.min(d*2,15000))};w.onerror=()=>w.close()};o();return{close(){stop=true;onst=null;w&&w.close()}}}
+return{tickers:(cb,st)=>conn('!miniTicker@arr',cb,st),kline:(s,i,cb,st)=>conn(s.toLowerCase()+'@kline_'+i,cb,st)}})();
+
+/* ==== analysis.js ==== */
+GH.an=(()=>{const A={};
+A.rsi=(c,p=14)=>{const r=Array(c.length).fill(null);let g=0,l=0;for(let i=1;i<c.length;i++){const d=c[i].close-c[i-1].close,u=Math.max(d,0),w=Math.max(-d,0);if(i<=p){g+=u;l+=w;if(i===p){g/=p;l/=p;r[i]=100-100/(1+g/(l||1e-12))}}else{g=(g*(p-1)+u)/p;l=(l*(p-1)+w)/p;r[i]=100-100/(1+g/(l||1e-12))}}return r};
+A.swings=(c,n=3)=>{const o=[];for(let i=n;i<c.length-n;i++){let h=1,l=1;for(let k=1;k<=n;k++){if(c[i].high<=c[i-k].high||c[i].high<c[i+k].high)h=0;if(c[i].low>=c[i-k].low||c[i].low>c[i+k].low)l=0}
+ if(h)o.push({i,t:'H',p:c[i].high,time:c[i].time});if(l)o.push({i,t:'L',p:c[i].low,time:c[i].time})}return o};
+A.label=sw=>{let ph,pl;sw.forEach(s=>{if(s.t==='H'){s.lab=ph==null?'H':s.p>ph?'HH':'LH';ph=s.p}else{s.lab=pl==null?'L':s.p>pl?'HL':'LL';pl=s.p}});return sw};
+A.trend=c=>{const sw=A.label(A.swings(c,2)),H=sw.filter(x=>x.t==='H').slice(-2),L=sw.filter(x=>x.t==='L').slice(-2);if(H.length<2||L.length<2)return'UNCERTAIN';const hu=H[1].p>H[0].p,lu=L[1].p>L[0].p;return hu&&lu?'BULLISH (HH/HL)':!hu&&!lu?'BEARISH (LH/LL)':'RANGE / UNCERTAIN'};
+A.pump=(c,min=20)=>{let H=-1,hv=0;for(let i=0;i<c.length;i++)if(c[i].high>hv){hv=c[i].high;H=i}if(H<1)return null;
+ let lo=Infinity,L=H;for(let i=Math.max(0,H-120);i<=H;i++)if(c[i].low<lo){lo=c[i].low;L=i}
+ const pct=(hv-lo)/lo*100;return pct<min||L>=H?null:{lo,hi:hv,pct,iL:L,iH:H,tL:c[L].time,tH:c[H].time}};
+A.fvg=c=>{const o=[];for(let i=2;i<c.length;i++)if(c[i-2].high<c[i].low){const lo=c[i-2].high,hi=c[i].low;let f=0;for(let k=i+1;k<c.length;k++)if(c[k].low<=lo){f=1;break}if(!f)o.push({lo,hi,i:i-1,time:c[i-1].time})}return o.slice(-4)};
+A.ob=c=>{const o=[],b=c.map(x=>Math.abs(x.close-x.open)),avg=b.reduce((a,x)=>a+x,0)/c.length;
+ for(let i=1;i<c.length-1;i++){const d=c[i];if(d.close<d.open&&c[i+1].close>d.high&&b[i+1]>1.5*avg){let m=0;for(let k=i+2;k<c.length;k++)if(c[k].close<d.low){m=1;break}if(!m)o.push({lo:d.low,hi:d.high,i,time:d.time})}}return o.slice(-4)};
+A.eq=(sw,t)=>{const a=sw.filter(x=>x.t===t).slice(-8),o=[];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(Math.abs(a[i].p-a[j].p)/a[i].p<.0015)o.push({p:(a[i].p+a[j].p)/2});return o.slice(-2)};
+const f=p=>p>=100?p.toFixed(2):p>=1?p.toFixed(4):p.toPrecision(4);
+const core=(all,price,o={})=>{const cc=all.filter(x=>x.closed).slice(-500),n=cc.length,R={tf:o.tf||'1h',why:[],concepts:[]};
+ if(n<80){R.state='UNCERTAIN';R.why.push({ok:null,t:'Fewer than 80 closed candles available'});return R}
+ const cur=price||cc[n-1].close;R.cur=cur;const sw=A.label(A.swings(cc,3));R.sw=sw;R.rsi=A.rsi(cc);R.ob=A.ob(cc);R.fvg=A.fvg(cc);R.eqh=A.eq(sw,'H');R.eql=A.eq(sw,'L');
+ const lows=sw.filter(x=>x.t==='L'),highs=sw.filter(x=>x.t==='H'),tf=R.tf;
+ let sweep=null;for(let k=n-1;k>=n-12&&!sweep;k--)for(const s of lows)if(s.i<k-2&&s.i>k-120&&cc[k].low<s.p&&cc[k].close>s.p){sweep={p:s.p,low:cc[k].low,k,time:cc[k].time};break}
+ R.sweep=sweep;let div=null;const L2=lows.slice(-2);if(L2.length===2){const[a,b]=L2,ra=R.rsi[a.i],rb=R.rsi[b.i];if(ra!=null&&rb!=null&&b.p<a.p&&rb>ra&&b.i>=n-40)div={a,b,ra,rb}}R.div=div;
+ const C=(nm,p,note,st)=>R.concepts.push({n:nm,p,tf,note,st});
+ const lh=highs[highs.length-1],ll=lows[lows.length-1];
+ C('Swing High',lh&&f(lh.p),lh?'Last confirmed pivot high ('+lh.lab+')':'No confirmed pivot',lh?'Detected':'Not Detected');
+ C('Swing Low',ll&&f(ll.p),ll?'Last confirmed pivot low ('+ll.lab+')':'No confirmed pivot',ll?'Detected':'Not Detected');
+ C('Structure',A.trend(cc),'From last two pivot highs/lows',A.trend(cc).startsWith('UNC')||A.trend(cc).startsWith('RANGE')?'Uncertain':'Detected');
+ C('Equal Highs/Lows',R.eqh.length||R.eql.length?[...R.eqh,...R.eql].map(e=>f(e.p)).join(', '):null,'Pivots within 0.15% = resting liquidity',R.eqh.length||R.eql.length?'Detected':'Not Detected');
+ C('Liquidity Sweep',sweep&&f(sweep.p),'Wick below pivot low, closed back above',sweep?'Detected':'Not Detected');
+ C('Order Block',R.ob.length?f(R.ob[R.ob.length-1].lo)+'–'+f(R.ob[R.ob.length-1].hi):null,'Last down candle before displacement, unmitigated',R.ob.length?'Detected':'Not Detected');
+ C('FVG',R.fvg.length?f(R.fvg[R.fvg.length-1].lo)+'–'+f(R.fvg[R.fvg.length-1].hi):null,'Unfilled bullish gap',R.fvg.length?'Detected':'Not Detected');
+ C('RSI Bull Div',div&&f(div.b.p),'Lower price low, higher RSI low (extra only, never a signal alone)',div?'Detected':'Not Detected');
+ const pump=A.pump(cc,o.minPct||GH.cfg.minPump);R.pump=pump;
+ if(o.vol!=null)R.why.push({ok:o.vol>=o.minVol?1:0,t:`24h volume ${(o.vol/1e6).toFixed(1)}M USDT (min ${(o.minVol/1e6).toFixed(0)}M)`});
+ if(!pump){R.state='NO PUMP';R.why.push({ok:0,t:`No pump ≥${GH.cfg.minPump}% found in last ${n} ${tf} candles`});return R}
+ const {lo,hi}=pump;R.p50=hi-(hi-lo)*.5;R.p70=hi-(hi-lo)*.7;R.retr=(hi-cur)/(hi-lo);
+ const after=cc.slice(pump.iH),inv=cur<lo||after.some(x=>x.close<lo);
+ const ind=A.swings(after,1).filter(x=>x.t==='L').pop();R.ind=ind?{p:ind.p,time:ind.time}:null;
+ C('Inducement',ind&&f(ind.p),'Latest minor low after pump high (interpretation — uncertain)',ind?'Uncertain':'Not Detected');
+ const rec=cc.slice(-12),touched=!inv&&Math.min(...cc.slice(-24).map(x=>x.low))<=R.p50*1.002;
+ R.obT=R.ob.find(z=>z.i>pump.iL&&rec.some(x=>x.low<=z.hi));R.fvgT=R.fvg.find(z=>z.i>pump.iL&&rec.some(x=>x.low<=z.hi));
+ R.nearLow=ll&&!inv&&cur>ll.p&&(cur-ll.p)/cur<.006?ll:null;R.nearInd=ind&&!inv&&cur>ind.p&&(cur-ind.p)/cur<.006?ind:null;
+ const Lc=cc[n-1],P=cc[n-2],ab=cc.slice(-30).reduce((a,x)=>a+Math.abs(x.close-x.open),0)/30,
+  confirm=Lc.close>Lc.open&&Lc.close>P.high&&(Lc.close-Lc.open)>=1.2*ab;
+ const W=(ok,t)=>R.why.push({ok:ok?1:0,t});
+ W(true,`First pump +${pump.pct.toFixed(1)}% detected (${tf})`);W(R.retr>=.4,`Retracement ${(R.retr*100).toFixed(1)}% of pump (zone 50–70%)`);W(touched,'Price touched 50% level within last 24 candles');
+ W(!!sweep,'Liquidity sweep of a pivot low');W(!!R.obT,'Unmitigated order block tapped');W(!!R.fvgT,'Bullish FVG tapped');
+ W(confirm,'Closed bullish confirmation candle (breaks prior high, strong body)');R.why.push({ok:div?1:null,t:div?'Bullish RSI divergence present (bonus only)':'No bullish RSI divergence (not required)'});
+ const ctx=sweep||R.obT;let st;
+ if(inv){st='SETUP INVALIDATED'}else if(touched&&ctx&&confirm&&R.retr>=.4){
+  const base=Math.min(...rec.map(x=>x.low)),sl=base*.997,up=highs.filter(x=>x.p>cur*1.02&&x.p<=hi).map(x=>x.p),tp=up.length?Math.min(...up):hi;
+  if(tp>cur&&sl<cur){const risk=(cur-sl)/cur*100,rew=(tp-cur)/cur*100;R.setup={entry:cur,sl,tp,risk,rew,rr:rew/risk};st='POTENTIAL ENTRY'}}
+ if(!st)st=touched&&ctx?'WAITING FOR CONFIRMATION':cur<=R.p70?'70% RETRACEMENT REACHED':cur<=R.p50?'50% RETRACEMENT REACHED':touched?'SETUP FORMING':R.retr>=.15?'RETRACEMENT STARTED':pump.iH>=n-24?'NEW PUMP DETECTED':'WATCHLISTED';
+ R.state=st;return R};
+const Q=(R,all,o)=>{const cc=all.filter(x=>x.closed).slice(-500),it=[],P=(ok,t)=>it.push({ok:ok?1:0,t});
+ P(o.vol==null||o.vol>=o.minVol,'Meaningful 24h volume');P(R.sw.length>=6,'Understandable structure ('+R.sw.length+' pivots)');P(R.sw.filter(x=>x.t==='L').length>=2,'Previous lows identifiable');
+ P(R.ob.length+R.fvg.length>0,'Relevant order blocks / imbalances exist');
+ P(!cc.slice(-200).some((x,i,a)=>(x.high-x.low)/x.close>.4||(i&&Math.abs(x.open-a[i-1].close)/a[i-1].close>.15)),'No abnormal candles or gaps (range >40%, gap >15%)');
+ P(!!R.pump&&R.retr>=.15,'First pump followed by a real retracement');const s=it.filter(x=>x.ok).length;R.quality={items:it,s,v:s>=5?'INTERESTING':s>=3?'MIXED':'UNSUITABLE'}};
+A.run=(all,price,o={})=>{const R=core(all,price,o);if(R.sw)Q(R,all,o);return R};
+A.bt=(c,o)=>{const out=[];let i=150;while(i<c.length-2){const R=core(c.slice(0,i+1),null,{tf:o.tf});
+ if(R.state==='POTENTIAL ENTRY'){const e=R.setup;let res='OPEN',j=i+1;for(;j<c.length;j++){const x=c[j];if(x.low<=e.sl){res='LOSS';break}if(x.high>=e.tp){res='WIN';break}}
+  const ex=res==='WIN'?e.tp:res==='LOSS'?e.sl:c[c.length-1].close;out.push({time:c[i].time,entry:e.entry,sl:e.sl,tp:e.tp,res,pct:(ex-e.entry)/e.entry*100});i=Math.min(j+1,c.length)}else i+=2}return out};
+return A})();
+
+/* ==== app.js ==== */
+(()=>{const {api,ws,store:st,an}=GH,$=s=>document.querySelector(s),sleep=t=>new Promise(r=>setTimeout(r,t));
+const TF=['1m','3m','5m','15m','30m','1h','2h','4h','6h','8h','12h','1d','3d','1w','1M'],MS={m:6e4,h:36e5,d:864e5,w:6048e5},ms=t=>+t.slice(0,-1)*MS[t.slice(-1)]||0;
+const f=p=>p==null?'-':p>=100?p.toFixed(2):p>=1?p.toFixed(4):p.toPrecision(4);
+const S={tk:{},sym:st.get('sym','BTCUSDT'),tf:st.get('tf','1h'),atf:st.get('atf','1h'),wl:st.get('wl',{}),al:st.get('al',[]),sent:st.get('sent',{}),pp:st.get('pp',[]),bt:[],
+ ov:st.get('ov',{pump:1,retr:1,sw:1,liq:1,ob:1,fvg:1,trade:1}),auto:st.get('auto',true),mv:st.get('mv',3),res:{},R:null,c:[],tab:'sig',lt:'gn',lines:[],bd:st.get('bd',30)};
+const OVN={pump:'Pump',retr:'50/70%',sw:'Structure',liq:'Liquidity',ob:'OB',fvg:'FVG',trade:'Entry/SL/TP'};
+const COL={'NEW PUMP DETECTED':'#2962ff','WATCHLISTED':'#546e7a','RETRACEMENT STARTED':'#7e57c2','50% RETRACEMENT REACHED':'#fb8c00','70% RETRACEMENT REACHED':'#e65100','SETUP FORMING':'#00897b','WAITING FOR CONFIRMATION':'#f9a825','POTENTIAL ENTRY':'#2e7d32','SETUP INVALIDATED':'#c62828','NO PUMP':'#37474f','UNCERTAIN':'#6d4c41'};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,4000)};
+const tbl=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table>`;
+// ---------- chart ----------
+const chart=LightweightCharts.createChart($('#chart'),{autoSize:true,layout:{background:{color:'#ffffff'},textColor:'#334'},grid:{vertLines:{color:'#eef1f6'},horzLines:{color:'#eef1f6'}},crosshair:{mode:0},timeScale:{timeVisible:true,secondsVisible:false,borderColor:'#d9dfeb'},rightPriceScale:{borderColor:'#d9dfeb'}});
+const candle=chart.addCandlestickSeries({upColor:'#26a69a',downColor:'#ef5350',borderVisible:false,wickUpColor:'#26a69a',wickDownColor:'#ef5350'});
+const vol=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:''});vol.priceScale().applyOptions({scaleMargins:{top:.82,bottom:0}});
+chart.subscribeCrosshairMove(p=>{const d=p.seriesData&&p.seriesData.get(candle);$('#ohlc').textContent=d?`O ${f(d.open)}  H ${f(d.high)}  L ${f(d.low)}  C ${f(d.close)}`:''});
+let tok=0,kl=null;
+async function open(sym,tf){if(sym)S.sym=sym;if(tf)S.tf=tf;st.set('sym',S.sym);st.set('tf',S.tf);const my=++tok;head();renderGn();renderWL();
+ if(!api.peek(S.sym,S.tf,1000))$('#load').hidden=false;
+ try{const c=await api.klines(S.sym,S.tf,1000,30000);if(my!==tok)return;S.c=c;candle.setData(c);vol.setData(c.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#26a69a80':'#ef535080'})));
+  const p=c[c.length-1].close,d=p<.01?6:p<1?5:p<100?4:2;candle.applyOptions({priceFormat:{type:'price',precision:d,minMove:Math.pow(10,-d)}});chart.timeScale().fitContent();
+  kl&&kl.close();kl=ws.kline(S.sym,S.tf,onK);S.R=null;analyze()}
+ catch(e){if(my===tok)toast('Could not load '+S.sym+' '+S.tf+': '+e.message)}finally{if(my===tok)$('#load').hidden=true}}
+function onK(m){const k=m.k;if(!k||k.s!==S.sym||k.i!==S.tf)return;const b={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v,closed:k.x},a=S.c,l=a[a.length-1];
+ if(l&&l.time===b.time)a[a.length-1]=b;else a.push(b);candle.update(b);vol.update({time:b.time,value:b.volume,color:b.close>=b.open?'#26a69a80':'#ef535080'});if(k.x)analyze()}
+function head(){S.arm=Date.now()+2500;$('#sym').textContent=S.sym.replace('USDT','/USDT');$('#tfs').innerHTML=TF.map(t=>`<button data-tf="${t}" class="${t===S.tf?'on':''}">${t}</button>`).join('');$('#atf').value=S.atf;
+ $('#ovs').innerHTML=Object.keys(OVN).map(k=>`<button data-ov="${k}" class="${S.ov[k]?'on':''}">${OVN[k]}</button>`).join('')}
+// ---------- analysis ----------
+async function analyze(){const my=tok;let R;try{const c1=S.atf===S.tf?S.c:await api.klines(S.sym,S.atf,1000,30000),t=S.tk[S.sym];
+  R=an.run(c1,t&&t.p,{tf:S.atf,vol:t&&t.v,minVol:S.mv*1e6});
+  R.mtf=await Promise.all(['1w','1d','4h','1h'].map(async tf=>{try{const cc=(await api.klines(S.sym,tf,200,120000)).filter(x=>x.closed),L=an.swings(cc,2).filter(x=>x.t==='L');return{t:tf,tr:an.trend(cc),low:L.length?L[L.length-1].p:null,ob:an.ob(cc).length,fvg:an.fvg(cc).length}}catch{return{t:tf,tr:'N/A (data unavailable)'}}}))}
+ catch(e){if(my===tok)$('#an').innerHTML='<div class="warn">Analysis unavailable: '+e.message+'</div>';return}
+ if(my!==tok)return;S.R=R;renderAn();draw();signal(S.sym,R)}
+function draw(){S.lines.forEach(l=>candle.removePriceLine(l));S.lines=[];const R=S.R;candle.setMarkers([]);if(!R||!R.cur)return;
+ const L=(p,t,c,s,g)=>{if(S.ov[g]&&p!=null)S.lines.push(candle.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:s,axisLabelVisible:true,title:t}))},tf=R.tf;
+ if(R.pump){L(R.pump.hi,'Pump High','#f0b90b',0,'pump');L(R.pump.lo,'Pump Low','#f0b90b',0,'pump');L(R.p50,'50% retr','#ff9800',2,'retr');L(R.p70,'70% retr','#e91e63',2,'retr')}
+ R.sw.slice(-8).forEach(s=>L(s.p,s.lab+' '+tf,'#6b7690',1,'sw'));R.eqh.forEach(e=>L(e.p,'EQH','#00acc1',1,'liq'));R.eql.forEach(e=>L(e.p,'EQL','#00acc1',1,'liq'));
+ R.sweep&&L(R.sweep.p,'Swept low','#00838f',2,'liq');R.ind&&L(R.ind.p,'Inducement?','#78909c',1,'liq');
+ R.ob.forEach(o=>{L(o.hi,'OB '+tf,'#66bb6a',2,'ob');L(o.lo,'','#66bb6a',2,'ob')});R.fvg.forEach(o=>{L(o.hi,'FVG '+tf,'#ab47bc',2,'fvg');L(o.lo,'','#ab47bc',2,'fvg')});
+ if(R.setup){L(R.setup.entry,'Entry','#2962ff',0,'trade');L(R.setup.sl,'SL','#ef5350',0,'trade');L(R.setup.tp,'TP','#26a69a',0,'trade')}
+ if(S.atf===S.tf&&S.ov.sw){const m=R.sw.slice(-14).map(s=>({time:s.time,position:s.t==='H'?'aboveBar':'belowBar',color:s.t==='H'?'#c62828':'#2e7d32',shape:s.t==='H'?'arrowDown':'arrowUp',text:s.lab}));
+  if(R.sweep&&S.ov.liq)m.push({time:R.sweep.time,position:'belowBar',color:'#00838f',shape:'circle',text:'Sweep'});
+  if(R.div)m.push({time:R.div.b.time,position:'belowBar',color:'#f9a825',shape:'square',text:'Div'});m.sort((a,b)=>a.time-b.time);candle.setMarkers(m)}}
+function renderAn(){const R=S.R;if(!R)return;let h=`<span class="badge" style="background:${COL[R.state]||'#555'}">${R.state}</span> <small>${S.sym} · analysis TF ${R.tf} · closed candles only</small>`;
+ if(R.pump)h+=`<div class="kv">Pump +${R.pump.pct.toFixed(1)}% (${f(R.pump.lo)} → ${f(R.pump.hi)})<br>Retraced ${(R.retr*100).toFixed(1)}% · 50%: ${f(R.p50)} · 70%: ${f(R.p70)}<br><small>Low ${new Date(R.pump.tL*1000).toLocaleString()} → High ${new Date(R.pump.tH*1000).toLocaleString()}</small></div>`;
+ h+='<h4>Why / checks</h4>'+R.why.map(w=>`<div>${w.ok===1?'✅':w.ok===0?'❌':'⚠️'} ${w.t}</div>`).join('');
+ h+='<h4>Entry / SL / TP</h4>';if(R.setup){const e=R.setup;h+=tbl(['Level','Price','%'],[['Entry',e.entry,''],['Stop loss',e.sl,'-'+e.risk.toFixed(1)+'%'],['Take profit',e.tp,'+'+e.rew.toFixed(1)+'%']].map(r=>`<tr><td>${r[0]}</td><td>${f(r[1])}</td><td>${r[2]}</td></tr>`))+`<div>R:R ${e.rr.toFixed(2)}</div>`+(e.risk>GH.cfg.slWarn?`<div class="warn">⚠ Stop-loss distance unusually large (${e.risk.toFixed(1)}%)</div>`:'')+(e.rr<1?'<div class="warn">⚠ Reward is smaller than risk</div>':'')}
+ else h+='<small>No valid setup — not forcing a trade.</small>';
+ h+=`<div style="margin-top:6px"><button data-pt="new">Paper trade</button> <button data-pt="man">Record manual setup</button></div>`;
+ if(R.quality)h+=`<h4>Coin quality: <span class="${R.quality.v==='INTERESTING'?'g':R.quality.v==='UNSUITABLE'?'r':''}">${R.quality.v}</span></h4>`+R.quality.items.map(w=>`<div>${w.ok?'✅':'❌'} ${w.t}</div>`).join('');
+ h+='<h4>Detected concepts</h4>'+tbl(['Concept','Level','Status'],R.concepts.map(c=>`<tr title="${c.note}"><td>${c.n}<br><small>${c.tf}</small></td><td>${c.p||'-'}</td><td class="${c.st==='Detected'?'g':''}">${c.st}</td></tr>`));
+ if(R.mtf)h+='<h4>Multi-timeframe</h4>'+tbl(['TF','Structure','Last low','OB','FVG'],R.mtf.map(m=>`<tr><td>${m.t}</td><td>${m.tr}</td><td>${f(m.low)}</td><td>${m.ob==null?'-':m.ob}</td><td>${m.fvg==null?'-':m.fvg}</td></tr>`));
+ h+='<p><small>Analysis tool only — not financial advice and no guaranteed results. Detected facts (pivots, gaps) are separate from interpretations (inducement, OB relevance).</small></p>';$('#an').innerHTML=h}
+// ---------- alerts ----------
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.18)}catch{}}
+function fire(k,m,s,ty){if(S.sent[k])return;if(Object.keys(S.sent).length>1500)S.sent={};S.sent[k]=1;st.set('sent',S.sent);if(ty&&!GH.cfg.types[ty])return;S.al.unshift({t:Date.now(),m,s});S.al=S.al.slice(0,200);st.set('al',S.al);
+ const A=window.AndroidBridge;if(GH.cfg.sound&&!A)beep();if(GH.cfg.notify){if(A)A.notify('Gainer Hunter',m);else if(window.Notification&&Notification.permission==='granted')new Notification('Gainer Hunter',{body:m})}renderBottom()}
+function signal(s,R){S.res[s]={state:R.state,retr:R.retr,pump:R.pump,cur:R.cur,q:R.quality&&R.quality.v};if(!R.pump)return;const k=s+'|'+R.pump.tH;
+ if(R.state!=='WATCHLISTED'&&R.state!=='NO PUMP')fire(k+'|'+R.state,`${s}: ${R.state} (${R.tf}, +${R.pump.pct.toFixed(0)}% pump)`,s,'state');
+ R.sweep&&fire(k+'|sw|'+R.sweep.time,`${s}: liquidity sweep detected at ${f(R.sweep.p)}`,s,'sweep');R.obT&&fire(k+'|ob|'+R.obT.time,`${s}: order block reached ${f(R.obT.lo)}–${f(R.obT.hi)}`,s,'zone');
+ R.fvgT&&fire(k+'|fvg|'+R.fvgT.time,`${s}: imbalance (FVG) reached ${f(R.fvgT.lo)}–${f(R.fvgT.hi)}`,s,'zone');R.nearLow&&fire(k+'|low|'+R.nearLow.time,`${s}: approaching previous low ${f(R.nearLow.p)}`,s,'lvl');R.nearInd&&fire(k+'|ind|'+R.nearInd.time,`${s}: approaching inducement ${f(R.nearInd.p)}`,s,'lvl')}
+// ---------- lists ----------
+function renderGn(){const a=Object.entries(S.tk).filter(([s,x])=>x.v>=S.mv*1e6&&x.c!=null).sort((a,b)=>b[1].c-a[1].c).slice(0,40);
+ $('#gn').innerHTML=a.length?tbl(['Coin','Price','24h','Vol',''],a.map(([s,x])=>`<tr data-s="${s}" class="${s===S.sym?'sel':''}"><td>${s.replace('USDT','')}</td><td>${f(x.p)}</td><td class="${x.c>=0?'g':'r'}">${x.c.toFixed(1)}%</td><td>${(x.v/1e6).toFixed(1)}M</td><td><button data-add="${s}">${S.wl[s]?'✓':'＋'}</button></td></tr>`)):'<p style="padding:8px"><small>Waiting for Binance data…</small></p>'}
+function renderWL(){const a=Object.keys(S.wl);$('#wl').innerHTML=a.length?tbl(['Coin','Pump','Price','Retr','Status',''],a.map(s=>{const r=S.res[s]||{},t=S.tk[s];return`<tr data-s="${s}" title="${r.pump?'Pump low '+f(r.pump.lo)+' → high '+f(r.pump.hi)+' · '+new Date(r.pump.tH*1000).toLocaleString():''}" class="${s===S.sym?'sel':''}"><td>${s.replace('USDT','')}</td><td>${r.pump?'+'+r.pump.pct.toFixed(0)+'%':'-'}</td><td>${f(t&&t.p)}</td><td>${r.pump&&r.retr!=null?(r.retr*100).toFixed(0)+'%':'-'}</td><td><small>${r.state||'…'}</small></td><td><button data-rm="${s}">✕</button></td></tr>`})):'<p style="padding:8px"><small>Watchlist is empty. Press ＋ on a gainer, or enable auto-add.</small></p>'}
+function renderBottom(){const b=$('#bc');if(S.tab==='sig'){const a=Object.entries(S.res).filter(([s,r])=>S.wl[s]&&r.pump);b.innerHTML=a.length?tbl(['Coin','Signal','Retr'],a.sort((x,y)=>Object.keys(COL).indexOf(y[1].state)-Object.keys(COL).indexOf(x[1].state)).map(([s,r])=>`<tr data-s="${s}"><td>${s}</td><td><span class="badge" style="background:${COL[r.state]}">${r.state}</span></td><td>${(r.retr*100).toFixed(0)}%</td></tr>`)):'<p style="padding:8px"><small>No watchlist signals yet.</small></p>'}
+ else if(S.tab==='al'){b.innerHTML=`<div class="tb"><button data-clr="1">Clear history</button><small>${S.al.length} alerts</small></div>`+tbl(['Time','Alert'],S.al.map(a=>`<tr data-s="${a.s}"><td>${new Date(a.t).toLocaleString()}</td><td>${a.m}</td></tr>`))}
+ else if(S.tab==='pt'){b.innerHTML=`<div class="tb"><b>Paper trades</b> <button data-csv="pp">CSV</button><small>${rep(S.pp,'st')}</small></div>`+tbl(['Coin','Entry','SL','TP','Status','%',''],S.pp.slice(0,30).map((x,i)=>`<tr><td>${x.s}</td><td>${f(x.entry)}</td><td>${f(x.sl)}</td><td>${f(x.tp)}</td><td>${x.st}</td><td>${x.pct==null?'':x.pct.toFixed(1)+'%'}</td><td>${x.st==='OPEN'?`<button data-pc="${i}">Close</button> `:''}<button data-pd="${i}">✕</button></td></tr>`))+
+  `<div class="tb"><b>Backtest</b> <select id="bp"><option value="30">30 days</option><option value="45">45 days</option><option value="60">60 days</option></select><button data-bt="coin">This coin</button><button data-bt="wl">Watchlist</button><button data-csv="bt">CSV</button><small>(analysis TF, max 1500 candles, no look-ahead)</small></div><div class="tb"><small id="btst">${rep(S.bt,'res')}</small></div>`+
+  tbl(['Coin','Date','Entry','Result','%'],S.bt.map(x=>`<tr data-s="${x.s}"><td>${x.s}</td><td>${new Date(x.time*1000).toLocaleDateString()}</td><td>${f(x.entry)}</td><td>${x.res}</td><td>${x.pct.toFixed(1)}%</td></tr>`));$('#bp').value=S.bd}
+ else{const r=Object.values(S.res),n=Object.keys(S.wl).length,card=(a,b)=>`<div class="card"><b>${a}</b>${b}</div>`;
+  b.innerHTML='<div class="cards">'+card(n,'Monitored coins')+card(r.filter(x=>/RETRACEMENT|FORMING/.test(x.state)).length,'Retracing / in zone')+card(r.filter(x=>x.pump&&x.retr>=.35&&x.retr<.5).length,'Approaching zone')+card(r.filter(x=>x.state==='POTENTIAL ENTRY').length,'Potential setups')+card(S.al.filter(a=>Date.now()-a.t<864e5).length,'Alerts (24h)')+'</div>'+tbl(['Top 5 gainers','Price','24h'],Object.entries(S.tk).filter(([s,x])=>x.v>=S.mv*1e6&&x.c!=null).sort((a,b)=>b[1].c-a[1].c).slice(0,5).map(([s,x])=>`<tr data-s="${s}"><td>${s}</td><td>${f(x.p)}</td><td class="g">${x.c.toFixed(1)}%</td></tr>`))}}
+// ---------- paper trading ----------
+function paper(mode){const R=S.R,e=R&&R.setup;let v=e?[e.entry,e.sl,e.tp]:[S.tk[S.sym]?S.tk[S.sym].p:'','',''];
+ if(mode==='man'||!e){const x=prompt('Entry, Stop loss, Take profit (comma separated)',v.map(y=>y===''?'':f(y)).join(','));if(!x)return;v=x.split(',').map(Number)}
+ if(v.length<3||v.some(y=>!(y>0))||v[1]>=v[0]||v[2]<=v[0])return toast('Need SL < Entry < TP');S.pp.unshift({s:S.sym,entry:v[0],sl:v[1],tp:v[2],st:'OPEN',pct:null,t:Date.now()});st.set('pp',S.pp);S.tab='pt';tabs('#bt','pt');renderBottom()}
+function checkPaper(){let ch=0;S.pp.forEach(x=>{const t=S.tk[x.s];if(x.st!=='OPEN'||!t)return;if(t.p<=x.sl){x.st='LOSS';x.pct=(x.sl-x.entry)/x.entry*100}else if(t.p>=x.tp){x.st='WIN';x.pct=(x.tp-x.entry)/x.entry*100}else return;ch=1;fire('pp'+x.t,`Paper trade ${x.s} closed: ${x.st} ${x.pct.toFixed(1)}%`,x.s)});if(ch){st.set('pp',S.pp);renderBottom()}}
+async function hist(s,tf,n){let c=(await api.klines(s,tf,1000,60000)).slice();while(c.length<n){const d=await api.before(s,tf,c[0].time*1000);if(!d.length)break;c=d.concat(c)}return c.slice(-n)}
+async function runBT(syms){S.bt=[];const el=$('#btst');if(el)el.textContent='Running…';await sleep(30);const n=Math.min(1500,Math.round(S.bd*864e5/ms(S.atf)));for(const s of syms){try{const c=await hist(s,S.atf,n);an.bt(c,{tf:S.atf}).forEach(x=>S.bt.push({s,...x}));await sleep(30)}catch(e){toast(s+': '+e.message)}}renderBottom()}
+function rep(a,k){const c=a.filter(x=>x[k]!=='OPEN'&&x.pct!=null).sort((x,y)=>(x.time||x.t)-(y.time||y.t));if(!c.length)return'no closed trades yet';const w=c.filter(x=>x.pct>0),l=c.filter(x=>x.pct<=0),gw=w.reduce((s,x)=>s+x.pct,0),gl=-l.reduce((s,x)=>s+x.pct,0);let eq=0,pk=0,dd=0;c.forEach(x=>{eq+=x.pct;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq)});
+ return `${c.length} trades · win ${(w.length/c.length*100).toFixed(0)}% · avg win ${(gw/(w.length||1)).toFixed(1)}% · avg loss ${(-gl/(l.length||1)).toFixed(1)}% · PF ${gl?(gw/gl).toFixed(2):'∞'} · net ${(gw-gl).toFixed(1)}% · max DD ${dd.toFixed(1)}%`}
+function csv(k){const a=k==='pp'?S.pp:S.bt,rows=a.map(x=>[x.s,x.entry,x.sl,x.tp,x.st||x.res,x.pct==null?'':x.pct.toFixed(2)].join(',')),u=URL.createObjectURL(new Blob(['coin,entry,sl,tp,result,pct\n'+rows.join('\n')],{type:'text/csv'})),l=document.createElement('a');l.href=u;l.download=k+'.csv';l.click()}
+// ---------- data loops ----------
+let dirty=0;
+async function pull(){try{const t=await api.tickers();t.forEach(x=>{S.tk[x.s]=Object.assign(S.tk[x.s]||{},{p:x.p,c:x.c,v:x.v})});dirty=1;await autoAdd()}catch(e){toast('Binance REST error: '+e.message)}}
+async function autoAdd(){if(!S.auto||Object.keys(S.wl).length>=25)return;const a=Object.entries(S.tk).filter(([s,x])=>x.c>=GH.cfg.minPump&&x.v>=S.mv*1e6&&!S.wl[s]).sort((a,b)=>b[1].c-a[1].c).slice(0,3);
+ for(const[s]of a){try{const c=await api.klines(s,S.atf,500,55000),cc=c.filter(x=>x.closed),p=an.pump(cc);if(p&&p.iH>=cc.length-72){S.wl[s]={added:Date.now(),auto:1};st.set('wl',S.wl);fire('add|'+s+'|'+p.tH,`${s}: first major pump detected (+${p.pct.toFixed(0)}%) — added to watchlist`,s)}}catch{}await sleep(150)}}
+async function scanWL(){for(const s of Object.keys(S.wl)){try{const c=await api.klines(s,S.atf,500,55000),t=S.tk[s];signal(s,an.run(c,t&&t.p,{tf:S.atf,vol:t&&t.v,minVol:S.mv*1e6}))}catch{}await sleep(150)}renderWL();renderBottom()}
+function tabs(sel,t){document.querySelectorAll(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+// ---------- events ----------
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
+ if(x=q('[data-add]')){const s=x.dataset.add;if(S.wl[s])delete S.wl[s];else S.wl[s]={added:Date.now()};st.set('wl',S.wl);renderGn();renderWL();scanWL();return}
+ if(x=q('[data-rm]')){delete S.wl[x.dataset.rm];st.set('wl',S.wl);renderWL();renderGn();return}
+ if(x=q('[data-tf]')){open(null,x.dataset.tf);return}
+ if(x=q('[data-ov]')){S.ov[x.dataset.ov]=S.ov[x.dataset.ov]?0:1;st.set('ov',S.ov);head();draw();return}
+ if(x=q('[data-pt]')){paper(x.dataset.pt);return}
+ if(x=q('[data-pc]')){const t=S.pp[+x.dataset.pc],k=t&&S.tk[t.s];if(k){t.st='CLOSED';t.pct=(k.p-t.entry)/t.entry*100;st.set('pp',S.pp);renderBottom()}return}
+ if(x=q('[data-pd]')){S.pp.splice(+x.dataset.pd,1);st.set('pp',S.pp);renderBottom();return}
+ if(x=q('[data-csv]')){csv(x.dataset.csv);return}
+ if(x=q('[data-mk]')){open(x.dataset.mk);return}
+ if(x=q('[data-bt]')){runBT(x.dataset.bt==='coin'?[S.sym]:Object.keys(S.wl));return}
+ if(q('[data-clr]')){S.al=[];S.sent={};st.set('al',[]);st.set('sent',{});renderBottom();return}
+ if(x=q('#lt button')){S.lt=x.dataset.t;tabs('#lt',S.lt);$('#gn').hidden=S.lt!=='gn';$('#wl').hidden=S.lt!=='wl';return}
+ if(x=q('#bt button')){S.tab=x.dataset.t;tabs('#bt',S.tab);renderBottom();return}
+ if(x=q('#nav button')){document.body.dataset.v=x.dataset.v;tabs('#nav',null);x.classList.add('on');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===x));if(x.dataset.v==='ch')setTimeout(()=>chart.resize($('#chwrap').clientWidth,$('#chwrap').clientHeight),50);return}
+ if(x=q('tr[data-s]')){open(x.dataset.s);if(innerWidth<=900){document.body.dataset.v='ch';document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='ch'))}}});
+$('#tl').onclick=()=>document.body.classList.toggle('nl');$('#tr').onclick=()=>document.body.classList.toggle('nr');
+$('#notif').onclick=()=>window.AndroidBridge?(AndroidBridge.test(),toast('Test notification sent')):window.Notification?Notification.requestPermission().then(p=>toast('Notifications: '+p)):toast('Notifications not supported');
+$('#auto').checked=S.auto;$('#auto').onchange=e=>{S.auto=e.target.checked;st.set('auto',S.auto)};$('#mv').value=S.mv;$('#mv').onchange=e=>{S.mv=Math.max(0,+e.target.value||0);st.set('mv',S.mv);renderGn()};
+$('#atf').onchange=e=>{S.atf=e.target.value;st.set('atf',S.atf);S.res={};analyze();scanWL()};
+setInterval(()=>{const l=S.c[S.c.length-1];if(!l)return;let n;if(S.tf==='1M'){const d=new Date(l.time*1000);n=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)}else n=l.time*1000+ms(S.tf);const s=Math.max(0,Math.floor((n-Date.now())/1000)),h=Math.floor(s/3600);
+ $('#cd').textContent='⏱ '+(h?h+':':'')+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+setInterval(()=>{if(!dirty)return;dirty=0;const t=S.tk[S.sym];if(t)$('#px').innerHTML=`<span class="${t.c>=0?'g':'r'}">${f(t.p)} (${t.c.toFixed(2)}%)</span>`;renderGn();renderWL();checkPaper();mkt()},1000);
+ws.tickers(a=>{if(!Array.isArray(a))return;a.forEach(x=>{if(!/USDT$/.test(x.s)||/(UP|DOWN|BULL|BEAR)USDT$/.test(x.s))return;const o=+x.o,c=+x.c,t=S.tk[x.s]||(S.tk[x.s]={});t.p=c;t.c=o?(c-o)/o*100:0;t.v=+x.q});dirty=1},on=>{$('#conn').className=on?'on':'';$('#ctx').textContent=on?'Binance live':'disconnected — reconnecting…'});
+function mkt(){const v=Object.values(S.tk).filter(x=>x.c!=null),up=v.filter(x=>x.c>0).length;$('#mkt').innerHTML=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT'].map(s=>{const t=S.tk[s];return t?`<span data-mk="${s}" style="cursor:pointer">${s.replace('USDT','')} ${f(t.p)} <b class="${t.c>=0?'g':'r'}">${t.c.toFixed(1)}%</b></span>`:''}).join('')+(v.length?`<small>${up}/${v.length} pairs green · ${v.filter(x=>x.c>=20).length} up ≥20%</small>`:'')}
+function settings(){const p=$('#sp'),c=GH.cfg;p.hidden=!p.hidden;if(p.hidden)return;const N=(k,l)=>`<label>${l}<input type="number" data-c="${k}" value="${c[k]}"></label>`,C=(k,l)=>`<label>${l}<input type="checkbox" data-c="${k}" ${c[k]?'checked':''}></label>`,T={state:'Pump / retracement / setup states',sweep:'Liquidity sweep',zone:'OB / FVG reached',lvl:'Previous low / inducement'};
+ p.innerHTML='<b>Settings</b>'+N('minPump','Min first-pump %')+N('slWarn','Large-SL warning %')+C('sound','Sound alerts')+C('notify','Browser notifications')+'<h4>Alert types</h4>'+Object.keys(T).map(k=>`<label>${T[k]}<input type="checkbox" data-ct="${k}" ${c.types[k]?'checked':''}></label>`).join('')+'<button id="spx">Close</button>'}
+$('#set').onclick=settings;$('#tbb').onclick=()=>document.body.classList.toggle('nb');
+$('#sp').onchange=e=>{const t=e.target,c=GH.cfg;if(t.dataset.c)c[t.dataset.c]=t.type==='checkbox'?+t.checked:Math.max(1,+t.value||1);if(t.dataset.ct)c.types[t.dataset.ct]=+t.checked;GH.saveCfg();S.res={};analyze();scanWL()};
+document.addEventListener('click',e=>{if(e.target.id==='spx')$('#sp').hidden=true});document.addEventListener('change',e=>{if(e.target.id==='bp'){S.bd=+e.target.value;st.set('bd',S.bd)}});
+$('#q').onkeydown=e=>{if(e.key!=='Enter')return;let s=e.target.value.trim().toUpperCase();if(!s)return;if(!/USDT$/.test(s))s+='USDT';if(!S.tk[s])return toast(s+' not found on Binance Spot');e.target.value='';open(s)};
+const vd=c=>c.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#26a69a80':'#ef535080'}));let hl=0;const hd={};
+chart.timeScale().subscribeVisibleLogicalRangeChange(r=>{const key=S.sym+S.tf;if(!r||r.from>15||hl||hd[key]||Date.now()<S.arm||S.c.length<50)return;hl=1;const my=tok;
+ api.before(S.sym,S.tf,S.c[0].time*1000).then(d=>{if(my!==tok)return;if(!d.length){hd[key]=1;return}const v=chart.timeScale().getVisibleLogicalRange();S.c.unshift(...d);candle.setData(S.c);vol.setData(vd(S.c));if(v)chart.timeScale().setVisibleLogicalRange({from:v.from+d.length,to:v.to+d.length})}).catch(()=>{}).finally(()=>{hl=0})});
+// ---------- start ----------
+head();renderBottom();open();pull().then(scanWL);setInterval(pull,60000);setInterval(scanWL,90000);setInterval(()=>S.R&&analyze(),60000);
+})();
+
+</script>
+</body></html>
