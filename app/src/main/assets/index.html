@@ -1,30 +1,57 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gainer Hunter</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#1e2433;font:13px system-ui,sans-serif}
-header{height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#ffffff;border-bottom:1px solid #d9dfeb}
-header b{color:#9a6b00}#conn{color:#d32f2f}#conn.on{color:#0f9d7a}#nav{margin-left:auto;display:none;gap:4px}#ctx{font-size:11px;color:#5f6b85}
-button,select,input{background:#eef1f7;color:#1e2433;border:1px solid #c9d1e0;border-radius:5px;padding:5px 8px;font:inherit}button{cursor:pointer}button.on{background:#f0b90b;color:#000;border-color:#f0b90b}
-main{display:grid;grid-template:"l m r" 1fr "l b b" 240px/300px 1fr 340px;height:calc(100vh - 44px)}
-.p{overflow:auto;border-right:1px solid #d9dfeb;border-bottom:1px solid #d9dfeb;min-width:0}
-#left{grid-area:l}#mid{grid-area:m;display:flex;flex-direction:column;overflow:hidden}#right{grid-area:r;padding:8px}#bot{grid-area:b}
-body.nl main{grid-template-columns:0 1fr 340px}body.nl #left{display:none}body.nr main{grid-template-columns:300px 1fr 0}body.nr #right{display:none}body.nl.nr main{grid-template-columns:0 1fr 0}
-.tb{display:flex;gap:8px;align-items:center;padding:6px 8px;flex-wrap:wrap}.tabs{display:flex;gap:4px;padding:6px 8px}
-#tfs{display:flex;gap:2px;overflow-x:auto;padding:0 8px}#tfs button{padding:5px 7px;min-width:38px}#ovs button{font-size:11px;padding:3px 6px;opacity:.5}#ovs button.on{opacity:1;background:#c9d1e0;color:#fff;border-color:#4a5a80}
-#chwrap{position:relative;flex:1;min-height:300px}#chart{position:absolute;inset:0}#load{position:absolute;top:8px;right:8px;background:#ffffffe6;padding:6px 10px;border-radius:5px;z-index:5}#ohlc{position:absolute;top:4px;left:8px;z-index:5;font-size:11px;color:#445}
-table{width:100%;border-collapse:collapse}th{text-align:left;color:#5f6b85;font-weight:500;padding:4px 6px}td{padding:5px 6px;border-top:1px solid #e6eaf2}tr[data-s]{cursor:pointer}tr.sel,tr[data-s]:hover{background:#e3e9f6}
-.g{color:#0f9d7a}.r{color:#d32f2f}.badge{display:inline-block;padding:4px 8px;border-radius:5px;font-weight:700;color:#fff}.warn{background:#fff3e0;color:#b45309;padding:6px;border-radius:5px;margin:6px 0}
-h4{margin:12px 0 4px;color:#9a6b00}small{color:#5f6b85}.kv{margin:8px 0;line-height:1.6}.cards{display:flex;flex-wrap:wrap;gap:8px;padding:8px}.card{background:#ffffff;border:1px solid #d9dfeb;border-radius:8px;padding:10px 14px;min-width:120px}.card b{font-size:20px;display:block}
-#toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#d32f2f;color:#fff;padding:8px 14px;border-radius:6px;z-index:9}
-@media(max-width:900px){#nav{display:flex}#tl,#tr{display:none}main{display:block;height:auto}.p{border:0}#left,#mid,#right,#bot{display:none}
-body[data-v=mk] #left,body[data-v=ch] #mid,body[data-v=ch] #right,body[data-v=bt] #bot{display:block}#mid{display:flex}#chwrap{height:55vh;flex:none}
-button,select,input{min-height:38px}#gn,#wl{max-height:none}}
-#sp{position:fixed;top:50px;right:10px;width:300px;background:#ffffff;border:1px solid #c9d1e0;border-radius:8px;padding:12px;z-index:20}#sp label{display:flex;justify-content:space-between;align-items:center;margin:6px 0}#sp input[type=number]{width:70px}
-body.nb main{grid-template-rows:1fr 0}body.nb #bot{display:none}#mkt{font-size:12px;gap:14px;border-bottom:1px solid #e6eaf2}
-@media(max-width:900px){#tbb{display:none}#q{width:90px!important}}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4f46e5"><title>Gainer Hunter</title><style>
+:root{--bg:#eef2f9;--s:#fff;--ink:#141a2e;--mu:#6b7691;--ln:#e4e9f3;--p:#4f46e5;--p2:#7c3aed;--up:#0ea47a;--dn:#e5384f;--sh:0 4px 18px rgba(30,40,90,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{min-height:56px;display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) 14px 0;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;box-shadow:0 2px 12px rgba(79,70,229,.35);position:sticky;top:0;z-index:10}
+header b{font-weight:800;letter-spacing:.5px;white-space:nowrap}#conn{color:#ffb4bd;font-size:12px}#conn.on{color:#6ef0c2}#ctx{font-size:11px;opacity:.85}
+header button,header input{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;padding:7px 11px}header input::placeholder{color:#ffffffb8}
+button,select,input{background:#f2f4fb;color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:7px 11px;font:inherit}button{cursor:pointer;transition:.15s}button:active{transform:scale(.96)}button.on{background:var(--p);border-color:var(--p);color:#fff}
+#nav{display:none}
+main{display:grid;grid-template:"l m r" 1fr "l b b" 250px/310px 1fr 350px;gap:10px;padding:10px;height:calc(100vh - 56px)}
+.p{background:var(--s);border-radius:16px;box-shadow:var(--sh);overflow:auto;min-width:0}
+#left{grid-area:l}#mid{grid-area:m;display:flex;flex-direction:column;overflow:hidden}#right{grid-area:r;padding:12px}#bot{grid-area:b}
+body.nl main{grid-template-columns:0 1fr 350px}body.nl #left{display:none}body.nr main{grid-template-columns:310px 1fr 0}body.nr #right{display:none}body.nl.nr main{grid-template-columns:0 1fr 0}body.nb main{grid-template-rows:1fr 0}body.nb #bot{display:none}
+.tb{display:flex;gap:10px;align-items:center;padding:8px 12px;flex-wrap:wrap}.tabs{display:flex;gap:6px;padding:10px 12px 4px;overflow-x:auto}.tabs button{border-radius:999px;padding:6px 14px;font-weight:600;white-space:nowrap}
+label{color:var(--mu);font-size:12px;display:flex;align-items:center;gap:6px}
+#mkt{gap:16px;font-size:12px;overflow-x:auto;white-space:nowrap;flex-wrap:nowrap;border-bottom:1px solid var(--ln)}#mkt span{font-weight:600}
+#sym{font-size:20px;font-weight:800}#px{font-size:18px;font-weight:700}#cd{font-size:12px;color:var(--mu);margin-left:auto}
+#tfs{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 8px;scrollbar-width:none}#tfs button{padding:5px 10px;min-width:42px;border-radius:999px;font-weight:600;font-size:12px;flex:none;background:#fff}#tfs button.on{background:var(--p)}
+#ovs{padding:0 12px 8px;gap:6px}#ovs button{font-size:11px;padding:3px 10px;border-radius:999px;opacity:.55;background:#fff}#ovs button.on{opacity:1;background:#e9e7ff;color:var(--p);border-color:#c9c4ff}
+#chwrap{position:relative;flex:1;min-height:300px;border-top:1px solid var(--ln)}#chart{position:absolute;inset:0}
+#load{position:absolute;top:10px;right:10px;background:#fff;box-shadow:var(--sh);padding:6px 12px;border-radius:999px;z-index:5;font-size:12px}#ohlc{position:absolute;top:6px;left:10px;z-index:5;font-size:11px;color:var(--mu);background:#ffffffcc;padding:2px 6px;border-radius:6px}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mu);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding:6px 10px}td{padding:10px;border-top:1px solid var(--ln)}tr[data-s]{cursor:pointer}tr[data-s]:hover,tr.sel{background:#f3f2ff}
+.g{color:var(--up)}.r{color:var(--dn)}.vol{color:var(--mu);font-size:12px;text-align:right}
+.av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#e9e7ff,#d6e4ff);color:var(--p);font-weight:800;margin-right:8px;vertical-align:middle}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:12px}.pill.up{background:#dcf8ee;color:#087f5b}.pill.dn{background:#ffe3e8;color:#c92a42}
+.st{display:inline-block;padding:3px 8px;border-radius:999px;color:#fff;font-size:10px;font-weight:700;line-height:1.3}
+button.ic{border:0;background:transparent;font-size:18px;padding:2px 6px;color:#f59f00}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:800;color:#fff;letter-spacing:.3px;font-size:13px}
+.warn{background:#fff4e0;color:#b45309;padding:10px 12px;border-radius:12px;margin:8px 0;border:1px solid #fde1b0}
+h4{margin:18px 0 6px;color:var(--p);font-size:11px;text-transform:uppercase;letter-spacing:.8px}small{color:var(--mu)}
+.kv{margin:10px 0;line-height:1.7;background:#f3f2ff;border-radius:12px;padding:10px 12px}
+#an table{border:1px solid var(--ln);border-radius:12px;overflow:hidden}#an td{padding:8px 10px}#an th{background:#f7f8fd}
+.cards{display:flex;flex-wrap:wrap;gap:10px;padding:12px}.card{flex:1;min-width:130px;background:linear-gradient(135deg,#fff,#f3f2ff);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;color:var(--mu);font-size:12px}.card b{font-size:26px;display:block;color:var(--ink)}
+#sp{position:fixed;top:64px;right:12px;width:310px;background:#fff;border:1px solid var(--ln);border-radius:16px;padding:14px;box-shadow:0 12px 40px rgba(20,26,46,.25);z-index:30}#sp label{display:flex;justify-content:space-between;color:var(--ink);font-size:13px;margin:8px 0}#sp input[type=number]{width:70px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:40;box-shadow:var(--sh)}
+@media(max-width:900px){
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ #ctx,#tl,#tr,#tbb{display:none}#q{flex:1;min-width:0}
+ main{display:block;padding:10px;height:auto}.p{margin-bottom:10px}
+ #left,#mid,#right,#bot{display:none}
+ body[data-v=mk] #left,body[data-v=ch] #right,body[data-v=bt] #bot{display:block}body[data-v=ch] #mid{display:flex}
+ #chwrap{height:56vh;flex:none;min-height:0}
+ #nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(20,26,46,.08);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:6px}
+ #nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:var(--mu);font-size:11px;font-weight:600;border-radius:14px;padding:6px 0}#nav button span{font-size:20px;line-height:1}#nav button.on{background:#ecebff;color:var(--p)}
+ #gn table,#wl table,#gn tbody,#wl tbody{display:block}#gn th,#wl th{display:none}
+ #gn tr,#wl tr{display:grid;align-items:center;gap:4px;border-top:1px solid var(--ln);padding:2px 8px}#gn td,#wl td{border:0;padding:9px 2px}
+ #gn tr{grid-template-columns:1.5fr 1fr auto 54px 34px}#wl tr{grid-template-columns:1.1fr .7fr 1fr .6fr 1.3fr 30px}
+ #sp{left:12px;right:12px;width:auto;top:auto;bottom:84px}#toast{bottom:88px;max-width:90%}
+}
 
 </style></head>
 <body data-v="ch">
 <header><b>◆ GAINER HUNTER</b><i id="conn">●</i><span id="ctx">connecting…</span><input id="q" placeholder="Search coin…" style="width:110px"><button id="tl">◧</button><button id="tr">◨</button><button id="notif">🔔</button><button id="set">⚙</button><button id="tbb">▤</button>
-<nav id="nav"><button data-v="mk">Market</button><button data-v="ch" class="on">Chart</button><button data-v="bt">Signals</button></nav></header>
+<nav id="nav"><button data-v="mk"><span>🔥</span>Market</button><button data-v="ch" class="on"><span>📈</span>Chart</button><button data-v="bt"><span>🔔</span>Signals</button></nav></header>
 <main>
 <aside id="left" class="p"><div class="tabs" id="lt"><button data-t="gn" class="on">Top Gainers</button><button data-t="wl">Watchlist</button></div>
 <div class="tb"><label><input type="checkbox" id="auto"> Auto-add pumps ≥20%</label><label>Min vol (M$) <input id="mv" type="number" min="0" style="width:60px"></label></div>
@@ -184,8 +211,8 @@ function signal(s,R){S.res[s]={state:R.state,retr:R.retr,pump:R.pump,cur:R.cur,q
  R.fvgT&&fire(k+'|fvg|'+R.fvgT.time,`${s}: imbalance (FVG) reached ${f(R.fvgT.lo)}–${f(R.fvgT.hi)}`,s,'zone');R.nearLow&&fire(k+'|low|'+R.nearLow.time,`${s}: approaching previous low ${f(R.nearLow.p)}`,s,'lvl');R.nearInd&&fire(k+'|ind|'+R.nearInd.time,`${s}: approaching inducement ${f(R.nearInd.p)}`,s,'lvl')}
 // ---------- lists ----------
 function renderGn(){const a=Object.entries(S.tk).filter(([s,x])=>x.v>=S.mv*1e6&&x.c!=null).sort((a,b)=>b[1].c-a[1].c).slice(0,40);
- $('#gn').innerHTML=a.length?tbl(['Coin','Price','24h','Vol',''],a.map(([s,x])=>`<tr data-s="${s}" class="${s===S.sym?'sel':''}"><td>${s.replace('USDT','')}</td><td>${f(x.p)}</td><td class="${x.c>=0?'g':'r'}">${x.c.toFixed(1)}%</td><td>${(x.v/1e6).toFixed(1)}M</td><td><button data-add="${s}">${S.wl[s]?'✓':'＋'}</button></td></tr>`)):'<p style="padding:8px"><small>Waiting for Binance data…</small></p>'}
-function renderWL(){const a=Object.keys(S.wl);$('#wl').innerHTML=a.length?tbl(['Coin','Pump','Price','Retr','Status',''],a.map(s=>{const r=S.res[s]||{},t=S.tk[s];return`<tr data-s="${s}" title="${r.pump?'Pump low '+f(r.pump.lo)+' → high '+f(r.pump.hi)+' · '+new Date(r.pump.tH*1000).toLocaleString():''}" class="${s===S.sym?'sel':''}"><td>${s.replace('USDT','')}</td><td>${r.pump?'+'+r.pump.pct.toFixed(0)+'%':'-'}</td><td>${f(t&&t.p)}</td><td>${r.pump&&r.retr!=null?(r.retr*100).toFixed(0)+'%':'-'}</td><td><small>${r.state||'…'}</small></td><td><button data-rm="${s}">✕</button></td></tr>`})):'<p style="padding:8px"><small>Watchlist is empty. Press ＋ on a gainer, or enable auto-add.</small></p>'}
+ $('#gn').innerHTML=a.length?tbl(['Coin','Price','24h','Vol',''],a.map(([s,x])=>`<tr data-s="${s}" class="${s===S.sym?'sel':''}"><td><span class="av">${s[0]}</span><b>${s.replace('USDT','')}</b></td><td>${f(x.p)}</td><td><span class="pill ${x.c>=0?'up':'dn'}">${x.c>=0?'+':''}${x.c.toFixed(1)}%</span></td><td class="vol">${(x.v/1e6).toFixed(1)}M</td><td><button class="ic" data-add="${s}">${S.wl[s]?'★':'☆'}</button></td></tr>`)):'<p style="padding:8px"><small>Waiting for Binance data…</small></p>'}
+function renderWL(){const a=Object.keys(S.wl);$('#wl').innerHTML=a.length?tbl(['Coin','Pump','Price','Retr','Status',''],a.map(s=>{const r=S.res[s]||{},t=S.tk[s];return`<tr data-s="${s}" title="${r.pump?'Pump low '+f(r.pump.lo)+' → high '+f(r.pump.hi)+' · '+new Date(r.pump.tH*1000).toLocaleString():''}" class="${s===S.sym?'sel':''}"><td><b>${s.replace('USDT','')}</b></td><td>${r.pump?'+'+r.pump.pct.toFixed(0)+'%':'-'}</td><td>${f(t&&t.p)}</td><td>${r.pump&&r.retr!=null?(r.retr*100).toFixed(0)+'%':'-'}</td><td><span class="st" style="background:${COL[r.state]||'#90a4ae'}">${r.state||'…'}</span></td><td><button class="ic" data-rm="${s}">✕</button></td></tr>`})):'<p style="padding:8px"><small>Watchlist is empty. Press ＋ on a gainer, or enable auto-add.</small></p>'}
 function renderBottom(){const b=$('#bc');if(S.tab==='sig'){const a=Object.entries(S.res).filter(([s,r])=>S.wl[s]&&r.pump);b.innerHTML=a.length?tbl(['Coin','Signal','Retr'],a.sort((x,y)=>Object.keys(COL).indexOf(y[1].state)-Object.keys(COL).indexOf(x[1].state)).map(([s,r])=>`<tr data-s="${s}"><td>${s}</td><td><span class="badge" style="background:${COL[r.state]}">${r.state}</span></td><td>${(r.retr*100).toFixed(0)}%</td></tr>`)):'<p style="padding:8px"><small>No watchlist signals yet.</small></p>'}
  else if(S.tab==='al'){b.innerHTML=`<div class="tb"><button data-clr="1">Clear history</button><small>${S.al.length} alerts</small></div>`+tbl(['Time','Alert'],S.al.map(a=>`<tr data-s="${a.s}"><td>${new Date(a.t).toLocaleString()}</td><td>${a.m}</td></tr>`))}
  else if(S.tab==='pt'){b.innerHTML=`<div class="tb"><b>Paper trades</b> <button data-csv="pp">CSV</button><small>${rep(S.pp,'st')}</small></div>`+tbl(['Coin','Entry','SL','TP','Status','%',''],S.pp.slice(0,30).map((x,i)=>`<tr><td>${x.s}</td><td>${f(x.entry)}</td><td>${f(x.sl)}</td><td>${f(x.tp)}</td><td>${x.st}</td><td>${x.pct==null?'':x.pct.toFixed(1)+'%'}</td><td>${x.st==='OPEN'?`<button data-pc="${i}">Close</button> `:''}<button data-pd="${i}">✕</button></td></tr>`))+
